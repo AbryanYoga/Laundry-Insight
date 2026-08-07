@@ -13,6 +13,7 @@
 
 <p align="center">
   <a href="#-demo-langsung"><b>Coba Demo</b></a> •
+  <a href="#-mockup--preview-aplikasi"><b>Mockup Video</b></a> •
   <a href="#-fitur-unggulan"><b>Fitur Utama</b></a> •
   <a href="#-stack-teknologi"><b>Teknologi</b></a> •
   <a href="#-panduan-instalasi--deployment"><b>Panduan Instalasi</b></a> •
@@ -43,6 +44,16 @@ Mencatat transaksi keuangan bisnis laundry sering kali menyita waktu jika dilaku
 Ingin langsung mencoba tanpa install? Silakan akses tautan demo di bawah ini:
 
 👉 **[Buka Web App LaundryInsight](https://script.google.com/macros/s/AKfycbxwCUa8Rs3IZ1MOrSRg8zvhUCdRiweOftKeT4zELUdXrqIm8Gw4G6zWfJPj7zaHO67a/exec)**
+
+---
+
+## 📹 Mockup & Preview Aplikasi
+
+Lihat demo visual dan penggunaan aplikasi secara langsung melalui video YouTube di bawah ini:
+
+[![Mockup LaundryInsight](https://img.youtube.com/vi/gdEJ-8NcSjQ/maxresdefault.jpg)](https://youtu.be/gdEJ-8NcSjQ)
+
+> 🎬 **[Klik di sini untuk menonton Video Mockup LaundryInsight di YouTube](https://youtu.be/gdEJ-8NcSjQ)** [00:00:00]
 
 ---
 
@@ -119,78 +130,5 @@ LaundryInsight Web App
 ├── 📊 Dashboard      --> Ringkasan KPI, Grafik Tren, & 100 Transaksi Terakhir
 ├── 🔍 Analytics      --> Proyeksi Keuangan, Top Customer/Supplier, & Full Table
 ├── ✍️ Input Data     --> Form Pemasukan (Income) & Pengeluaran (Expense)
-├── ⚙️  Settings       --> Auto-Provisioning, Import Spreadsheet, Reset Cache, & Tema
+├── ⚙️ Settings       --> Auto-Provisioning, Import Spreadsheet, Reset Cache, & Tema
 └── 📥 Export CSV     --> Modal Export Data kustom rentang waktu
-```
-
----
-
-## 📦 Cara Kerja Penyimpanan Data
-
-- **Auto-Provisioning:** Saat aplikasi pertama kali dibuka, `PropertiesService` mengecek spreadsheet terhubung. Jika belum ada, sistem akan membuatkan spreadsheet baru secara otomatis.
-
-- **Skema Kolom Database:**
-
-  | Sheet | Kolom |
-  |---|---|
-  | **Income** | Tanggal \| Invoice \| Nama Pelanggan \| Jenis Layanan \| Berat (Kg) \| Harga per Kg \| Total \| Metode Pembayaran \| Status \| Catatan \| ID |
-  | **Expense** | Tanggal \| Kategori \| Nama Barang \| Jumlah \| Harga \| Total \| Supplier \| Catatan \| ID |
-
-- **Performa Tinggi:** Pembacaan data menggunakan `CacheService` (5 menit). Cache dibersihkan otomatis saat ada transaksi baru, penghapusan data, atau perubahan database.
-
----
-
-## 🚀 Panduan Instalasi / Deployment
-
-Ingin memasang versi milik Anda sendiri? Ikuti langkah mudah berikut:
-
-1. Buka **[Google Apps Script](https://script.google.com)** dan buat project baru.
-2. Buat **4 file** sesuai repositori ini:
-   - `Code.gs` — Script Backend
-   - `Index.html` — HTML Utama
-   - `Style.html` — Styling & CSS
-   - `Script.html` — Logika Client-Side JS
-3. Klik tombol **Deploy → New deployment**.
-4. Pilih tipe **Web app** dan atur konfigurasi:
-   - **Execute as:** Me
-   - **Who has access:** Anyone *(atau sesuaikan dengan kebutuhan Anda)*
-5. Klik **Deploy**, lalu salin URL Web App (`/exec`) yang dihasilkan.
-6. Buka link tersebut — aplikasi siap digunakan dan spreadsheet pertama Anda **otomatis dibuat!**
-
----
-
-## 🧪 Panduan Testing Import
-
-Untuk menguji fitur **"Import / Hubungkan Spreadsheet Sendiri"** di halaman Settings, Anda bisa menggunakan link contoh spreadsheet publik berikut:
-
-- 🟢 **Spreadsheet Pemasukan (Income):**
-  [https://docs.google.com/spreadsheets/d/1_deUxf51KgOWMzQgk5MZklxpO1ygENREG4mZEoTGW64/edit?usp=sharing](https://docs.google.com/spreadsheets/d/1_deUxf51KgOWMzQgk5MZklxpO1ygENREG4mZEoTGW64/edit?usp=sharing)
-
-- 🔴 **Spreadsheet Pengeluaran (Expense):**
-  [https://docs.google.com/spreadsheets/d/1m_I-tbKCEQZaOlGLT7b_z81TqiQM1XdnQRk31h5nzXk/edit?usp=sharing](https://docs.google.com/spreadsheets/d/1m_I-tbKCEQZaOlGLT7b_z81TqiQM1XdnQRk31h5nzXk/edit?usp=sharing)
-
-### Langkah Testing:
-
-1. Masuk ke halaman **Settings** pada aplikasi.
-2. Pada bagian **Import / Hubungkan Spreadsheet Sendiri**, tempelkan URL Pemasukan dan Pengeluaran di atas pada kolom yang sesuai.
-3. Klik **Hubungkan** dan konfirmasi dialog.
-4. Aplikasi akan menghubungkan database baru dan langsung memperbarui data di **Dashboard & Analytics**.
-
-> 💡 **Catatan:** Menghubungkan spreadsheet baru **tidak akan menghapus** data di spreadsheet lama Anda.
-
----
-
-## 🔧 Troubleshooting
-
-| Masalah | Kemungkinan Penyebab | Solusi |
-|---|---|---|
-| Data baru tidak muncul | Cache browser/server masih tersimpan | Klik tombol **Refresh** di header atau **Reset Cache System** di menu Settings. |
-| Gagal menghubungkan spreadsheet | URL salah / akun tidak memiliki akses edit | Pastikan spreadsheet diakses dari akun Google yang sama dan memiliki izin edit. |
-| Tombol Refresh/Scroll tidak bereaksi | Menggunakan versi terdahulu | Pastikan file `Script.html` sudah menggunakan patch v2.2.0 (`UI.scrollTop()` dan `App.refreshData()`). |
-| Warna grafik kontrasnya aneh | Grafik dirender sebelum perubahan tema selesai | Refresh halaman atau ganti tema kembali untuk menggambar ulang grafik *(re-render)*. |
-
----
-
-## 📜 Lisensi
-
-Proyek ini dilisensikan di bawah **MIT License** — bebas digunakan, dimodifikasi, dan didistribusikan kembali untuk kebutuhan komersial maupun non-komersial.

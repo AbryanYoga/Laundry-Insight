@@ -306,14 +306,16 @@ const Charts = {
   renderAll(chartsData) {
     if (!chartsData) return;
     AppState.chartsData = chartsData;
-    Charts.renderMonthlyRevenue(chartsData.monthlyRevenue);
-    Charts.renderMonthlyExpense(chartsData.monthlyExpense);
     Charts.renderRevenueVsExpense(chartsData.revenueVsExpense);
     Charts.renderExpenseCategory(chartsData.expenseCategory);
+    Charts.renderRevenuePerWeek(chartsData.revenuePerWeek);
     Charts.renderProfitTrend(chartsData.profitTrend);
+    Dashboard._renderTopServices(chartsData.revenueByLaundryType);
+    Dashboard._renderKPISparklines(chartsData);
   },
 
   renderMonthlyRevenue(data) {
+    /* Maintained for backwards compatibility if called elsewhere */
     if (!data) return;
     Charts._show('chart-monthly-revenue', 'skeleton-chart1'); Charts._destroy('chart-monthly-revenue');
     const ctx = document.getElementById('chart-monthly-revenue'); if (!ctx) return;
@@ -321,6 +323,7 @@ const Charts = {
   },
 
   renderMonthlyExpense(data) {
+    /* Maintained for backwards compatibility if called elsewhere */
     if (!data) return;
     Charts._show('chart-monthly-expense', 'skeleton-chart2'); Charts._destroy('chart-monthly-expense');
     const ctx = document.getElementById('chart-monthly-expense'); if (!ctx) return;
@@ -329,24 +332,125 @@ const Charts = {
 
   renderRevenueVsExpense(data) {
     if (!data) return;
-    Charts._show('chart-rev-vs-exp', 'skeleton-chart3'); Charts._destroy('chart-rev-vs-exp');
+    Charts._show('chart-rev-vs-exp', 'skeleton-rev-vs-exp'); Charts._destroy('chart-rev-vs-exp');
     const ctx = document.getElementById('chart-rev-vs-exp'); if (!ctx) return;
-    AppState.charts['chart-rev-vs-exp'] = new Chart(ctx, { type: 'line', data: { labels: data.labels || [], datasets: [{ label: 'Pendapatan', data: data.revenue || [], borderColor: ChartColors.success }, { label: 'Pengeluaran', data: data.expense || [], borderColor: ChartColors.danger }] }, options: Charts._defaults() });
+
+    const chartCtx = ctx.getContext('2d');
+    const gradSuccess = chartCtx.createLinearGradient(0, 0, 0, 260);
+    gradSuccess.addColorStop(0, ChartColors.rgba(ChartColors.success, 0.35));
+    gradSuccess.addColorStop(1, ChartColors.rgba(ChartColors.success, 0.01));
+
+    const gradDanger = chartCtx.createLinearGradient(0, 0, 0, 260);
+    gradDanger.addColorStop(0, ChartColors.rgba(ChartColors.danger, 0.25));
+    gradDanger.addColorStop(1, ChartColors.rgba(ChartColors.danger, 0.01));
+
+    AppState.charts['chart-rev-vs-exp'] = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: data.labels || [],
+        datasets: [
+          { label: 'Pemasukan', data: data.revenue || [], borderColor: ChartColors.success, backgroundColor: gradSuccess, fill: true, tension: 0.35, pointRadius: 3 },
+          { label: 'Pengeluaran', data: data.expense || [], borderColor: ChartColors.danger, backgroundColor: gradDanger, fill: true, tension: 0.35, pointRadius: 3 }
+        ]
+      },
+      options: Charts._defaults()
+    });
   },
 
   renderExpenseCategory(data) {
     if (!data) return;
-    Charts._show('chart-expense-category', 'skeleton-chart4'); Charts._destroy('chart-expense-category');
+    Charts._show('chart-expense-category', 'skeleton-expense-cat'); Charts._destroy('chart-expense-category');
     const ctx = document.getElementById('chart-expense-category'); if (!ctx) return;
     const opts = Charts._defaults(); delete opts.scales;
-    AppState.charts['chart-expense-category'] = new Chart(ctx, { type: 'pie', data: { labels: data.labels || [], datasets: [{ data: data.values || [], backgroundColor: ChartColors.palette.map(c => ChartColors.rgba(c, 0.85)) }] }, options: opts });
+    opts.cutout = '68%';
+    opts.plugins.legend.position = 'bottom';
+    opts.plugins.legend.labels.boxWidth = 12;
+
+    const totalCat = (data.values || []).reduce((a, b) => a + b, 0);
+    const centerValEl = document.getElementById('donut-center-val');
+    const centerBox = document.getElementById('donut-center');
+    if (centerValEl) centerValEl.textContent = (data.labels || []).length + ' Tipe';
+    if (centerBox) centerBox.style.display = 'block';
+
+    AppState.charts['chart-expense-category'] = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: data.labels || [],
+        datasets: [{ data: data.values || [], backgroundColor: ChartColors.palette.map(c => ChartColors.rgba(c, 0.85)), borderWidth: 2, borderColor: ChartColors.cssVar('--bg-card', '#1E293B') }]
+      },
+      options: opts
+    });
+  },
+
+  renderRevenuePerWeek(data) {
+    if (!data) return;
+    Charts._show('chart-rev-per-week', 'skeleton-rev-week'); Charts._destroy('chart-rev-per-week');
+    const ctx = document.getElementById('chart-rev-per-week'); if (!ctx) return;
+    
+    const labels = (data.labels || []).map(l => Utils.formatDate(l));
+    AppState.charts['chart-rev-per-week'] = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Pendapatan',
+          data: data.values || [],
+          backgroundColor: ChartColors.rgba(ChartColors.primary, 0.85),
+          borderRadius: 6,
+          borderSkipped: false
+        }]
+      },
+      options: Charts._defaults()
+    });
   },
 
   renderProfitTrend(data) {
     if (!data) return;
-    Charts._show('chart-profit-trend', 'skeleton-chart5'); Charts._destroy('chart-profit-trend');
+    Charts._show('chart-profit-trend', 'skeleton-profit-trend'); Charts._destroy('chart-profit-trend');
     const ctx = document.getElementById('chart-profit-trend'); if (!ctx) return;
-    AppState.charts['chart-profit-trend'] = new Chart(ctx, { type: 'line', data: { labels: data.labels || [], datasets: [{ label: 'Profit', data: data.values || [], borderColor: ChartColors.info }] }, options: Charts._defaults() });
+    AppState.charts['chart-profit-trend'] = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: data.labels || [],
+        datasets: [{ label: 'Profit', data: data.values || [], borderColor: ChartColors.info, backgroundColor: ChartColors.rgba(ChartColors.info, 0.1), fill: true, tension: 0.3 }]
+      },
+      options: Charts._defaults()
+    });
+  },
+
+  renderSparkline(canvasId, dataValues, colorHex) {
+    if (!canvasId || !dataValues || !dataValues.length) return;
+    Charts._destroy(canvasId);
+    const ctx = document.getElementById(canvasId);
+    if (!ctx) return;
+
+    const chartCtx = ctx.getContext('2d');
+    const grad = chartCtx.createLinearGradient(0, 0, 0, 44);
+    grad.addColorStop(0, ChartColors.rgba(colorHex, 0.4));
+    grad.addColorStop(1, ChartColors.rgba(colorHex, 0.0));
+
+    AppState.charts[canvasId] = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: dataValues.map((_, i) => i),
+        datasets: [{
+          data: dataValues,
+          borderColor: colorHex,
+          borderWidth: 2,
+          backgroundColor: grad,
+          fill: true,
+          pointRadius: 0,
+          tension: 0.4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { enabled: false } },
+        scales: { x: { display: false }, y: { display: false } },
+        events: []
+      }
+    });
   },
 };
 
@@ -660,34 +764,97 @@ const Dashboard = {
     if (!grid) return;
 
     const cfg = [
-      { label: 'Total Pemasukan',  value: Utils.formatCurrency(kpi.totalIncome),  sub: 'Invoice: ' + kpi.invoiceCount, color: 'primary', icon: Icons.wallet },
-      { label: 'Total Pengeluaran', value: Utils.formatCurrency(kpi.totalExpense), sub: 'Biaya operasional',           color: 'danger',  icon: Icons.receipt },
-      { label: 'Laba Bersih',      value: Utils.formatCurrency(kpi.netProfit),    sub: 'Pemasukan - Pengeluaran',     color: kpi.netProfit >= 0 ? 'success' : 'danger', icon: Icons.trending },
-      { label: 'Profit Margin',    value: Utils.formatPercent(kpi.profitMargin),  sub: 'Rasio keuntungan',            color: 'info',    icon: Icons.percent },
+      { id: 'kpi-spark-0', label: 'Total Pemasukan',  value: Utils.formatCurrency(kpi.totalIncome),  sub: 'Invoice: ' + kpi.invoiceCount, color: 'primary', icon: Icons.wallet, hex: ChartColors.primary },
+      { id: 'kpi-spark-1', label: 'Total Pengeluaran', value: Utils.formatCurrency(kpi.totalExpense), sub: 'Biaya operasional',           color: 'danger',  icon: Icons.receipt, hex: ChartColors.danger },
+      { id: 'kpi-spark-2', label: 'Laba Bersih',      value: Utils.formatCurrency(kpi.netProfit),    sub: 'Pemasukan - Pengeluaran',     color: kpi.netProfit >= 0 ? 'success' : 'danger', icon: Icons.trending, hex: kpi.netProfit >= 0 ? ChartColors.success : ChartColors.danger },
+      { id: 'kpi-spark-3', label: 'Profit Margin',    value: Utils.formatPercent(kpi.profitMargin),  sub: 'Rasio keuntungan',            color: 'info',    icon: Icons.percent, hex: ChartColors.info },
     ];
 
     grid.innerHTML = cfg.map(c =>
-      '<div class="kpi-card">' +
-        '<div class="kpi-icon ' + c.color + '">' + c.icon + '</div>' +
-        '<div class="kpi-label">' + Utils.escapeHtml(c.label) + '</div>' +
-        '<div class="kpi-value">' + Utils.escapeHtml(c.value) + '</div>' +
-        '<div class="kpi-sub">' + Utils.escapeHtml(c.sub) + '</div>' +
+      '<div class="kpi-card-new kpi-' + c.color + '">' +
+        '<div class="kpi-card-header">' +
+          '<div class="kpi-icon-wrap ' + c.color + '">' + c.icon + '</div>' +
+          '<div class="kpi-delta-badge up">↑ Active</div>' +
+        '</div>' +
+        '<div class="kpi-label-new">' + Utils.escapeHtml(c.label) + '</div>' +
+        '<div class="kpi-value-new">' + Utils.escapeHtml(c.value) + '</div>' +
+        '<div class="kpi-sub-new">' + Utils.escapeHtml(c.sub) + '</div>' +
+        '<div class="kpi-sparkline-wrap"><canvas id="' + c.id + '"></canvas></div>' +
       '</div>'
     ).join('');
+
+    if (AppState.chartsData) {
+      Dashboard._renderKPISparklines(AppState.chartsData);
+    }
+  },
+
+  _renderKPISparklines(chartsData) {
+    if (!chartsData) return;
+    const revVals = (chartsData.monthlyRevenue || {}).values || [0,0,0,0];
+    const expVals = (chartsData.monthlyExpense || {}).values || [0,0,0,0];
+    const profitVals = (chartsData.profitTrend || {}).values || [0,0,0,0];
+    const marginVals = (chartsData.profitMarginTrend || {}).values || [0,0,0,0];
+
+    Charts.renderSparkline('kpi-spark-0', revVals.length ? revVals : [10, 20, 15, 30], ChartColors.primary);
+    Charts.renderSparkline('kpi-spark-1', expVals.length ? expVals : [5, 12, 8, 15], ChartColors.danger);
+    Charts.renderSparkline('kpi-spark-2', profitVals.length ? profitVals : [5, 8, 7, 15], ChartColors.success);
+    Charts.renderSparkline('kpi-spark-3', marginVals.length ? marginVals : [20, 25, 22, 30], ChartColors.info);
   },
 
   _renderQuickSummary(qs) {
     if (!qs) return;
-    const grid = document.getElementById('quick-summary-grid');
-    if (!grid) return;
+    const container = document.getElementById('quick-summary-grid');
+    if (!container) return;
 
     const c = Utils.formatCurrency;
-    const row = (label, value, color) => '<div class="summary-row"><span class="summary-row-label">' + label + '</span><span class="summary-row-value" style="' + (color ? 'color:var(--color-' + color + ');' : '') + '">' + value + '</span></div>';
 
-    grid.innerHTML =
-      '<div class="summary-card"><div class="summary-card-title">' + Icons.calDay + ' Hari Ini</div>' + row('Pemasukan', c(qs.today.income), 'success') + row('Pengeluaran', c(qs.today.expense), 'danger') + row('Profit', c(qs.today.profit)) + '</div>' +
-      '<div class="summary-card"><div class="summary-card-title">' + Icons.calWeek + ' Minggu Ini</div>' + row('Pemasukan', c(qs.week.income), 'success') + row('Pengeluaran', c(qs.week.expense), 'danger') + row('Profit', c(qs.week.profit)) + '</div>' +
-      '<div class="summary-card"><div class="summary-card-title">' + Icons.calMonth + ' Bulan Ini</div>' + row('Pemasukan', c(qs.month.income), 'success') + row('Pengeluaran', c(qs.month.expense), 'danger') + row('Profit', c(qs.month.profit)) + '</div>';
+    container.innerHTML =
+      '<div class="panel-title" data-icon="activity">' +
+        '<svg class="icon-svg-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>' +
+        'Ringkasan Cepat' +
+      '</div>' +
+      '<div class="traffic-section-label">Hari Ini</div>' +
+      '<div class="traffic-row"><span class="traffic-dot" style="background:var(--color-success);"></span><span class="traffic-label">Pemasukan</span><span class="traffic-val" style="color:var(--color-success);">' + c(qs.today.income) + '</span></div>' +
+      '<div class="traffic-row"><span class="traffic-dot" style="background:var(--color-danger);"></span><span class="traffic-label">Pengeluaran</span><span class="traffic-val" style="color:var(--color-danger);">' + c(qs.today.expense) + '</span></div>' +
+      '<div class="traffic-row"><span class="traffic-dot" style="background:var(--color-primary);"></span><span class="traffic-label">Profit</span><span class="traffic-val">' + c(qs.today.profit) + '</span></div>' +
+
+      '<div class="traffic-section-label">Minggu Ini</div>' +
+      '<div class="traffic-row"><span class="traffic-dot" style="background:var(--color-success);"></span><span class="traffic-label">Pemasukan</span><span class="traffic-val" style="color:var(--color-success);">' + c(qs.week.income) + '</span></div>' +
+      '<div class="traffic-row"><span class="traffic-dot" style="background:var(--color-danger);"></span><span class="traffic-label">Pengeluaran</span><span class="traffic-val" style="color:var(--color-danger);">' + c(qs.week.expense) + '</span></div>' +
+
+      '<div class="traffic-section-label">Bulan Ini</div>' +
+      '<div class="traffic-row"><span class="traffic-dot" style="background:var(--color-success);"></span><span class="traffic-label">Pemasukan</span><span class="traffic-val" style="color:var(--color-success);">' + c(qs.month.income) + '</span></div>' +
+      '<div class="traffic-row"><span class="traffic-dot" style="background:var(--color-danger);"></span><span class="traffic-label">Pengeluaran</span><span class="traffic-val" style="color:var(--color-danger);">' + c(qs.month.expense) + '</span></div>';
+  },
+
+  _renderTopServices(data) {
+    const el = document.getElementById('panel-top-service-list');
+    if (!el) return;
+    if (!data || !data.labels || !data.labels.length) {
+      el.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-muted);font-size:0.85rem;">Belum ada data layanan.</div>';
+      return;
+    }
+
+    const totalVal = data.values.reduce((a, b) => a + b, 0) || 1;
+    const avClasses = ['av-a', 'av-b', 'av-c', 'av-d', 'av-e'];
+
+    el.innerHTML = data.labels.slice(0, 5).map((label, idx) => {
+      const val = data.values[idx] || 0;
+      const pct = Math.round((val / totalVal) * 100);
+      const initial = label.substring(0, 2).toUpperCase();
+      const avClass = avClasses[idx % avClasses.length];
+
+      return '<div class="service-rank-item">' +
+        '<span class="service-rank-num">#' + (idx + 1) + '</span>' +
+        '<div class="service-avatar ' + avClass + '">' + initial + '</div>' +
+        '<div class="service-rank-info">' +
+          '<div class="service-rank-name" title="' + Utils.escapeHtml(label) + '">' + Utils.escapeHtml(label) + '</div>' +
+          '<div class="service-rank-pct">' + pct + '% dari total revenue</div>' +
+        '</div>' +
+        '<div class="service-rank-bar-wrap"><div class="service-rank-bar-fill" style="width:' + pct + '%;"></div></div>' +
+        '<div class="service-rank-val">' + Utils.formatCurrency(val) + '</div>' +
+      '</div>';
+    }).join('');
   },
 };
 
@@ -723,23 +890,31 @@ const Tables = {
     if (!tbody) return;
 
     if (total === 0) {
-      tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:24px;color:var(--text-muted);">Tidak ada data pemasukan.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--text-muted);">Tidak ada data pemasukan.</td></tr>';
     } else {
-      tbody.innerHTML = slice.map(r =>
-        '<tr>' +
-          '<td>' + Utils.escapeHtml(Utils.formatDate(r.date)) + '</td>' +
+      const avClasses = ['av-a', 'av-b', 'av-c', 'av-d', 'av-e'];
+      tbody.innerHTML = slice.map((r, i) => {
+        const initial = (r.customer || 'U').substring(0, 2).toUpperCase();
+        const avClass = avClasses[i % avClasses.length];
+
+        return '<tr>' +
+          '<td>' +
+            '<div class="td-customer-cell">' +
+              '<div class="income-row-avatar ' + avClass + '">' + initial + '</div>' +
+              '<span class="td-customer-name">' + Utils.escapeHtml(r.customer) + '</span>' +
+            '</div>' +
+          '</td>' +
           '<td><span class="badge badge-primary">' + Utils.escapeHtml(r.invoice) + '</span></td>' +
-          '<td>' + Utils.escapeHtml(r.customer) + '</td>' +
           '<td>' + Utils.escapeHtml(r.type) + '</td>' +
           '<td>' + Utils.escapeHtml(r.weight.toString()) + ' kg</td>' +
-          '<td>' + Utils.formatCurrency(r.pricePerKg) + '</td>' +
           '<td style="font-weight:700;color:var(--color-success);">' + Utils.formatCurrency(r.total) + '</td>' +
           '<td><span class="badge badge-warning">' + Utils.escapeHtml(r.payment) + '</span></td>' +
           '<td>' + Tables._statusBadge(r.status) + '</td>' +
+          '<td style="color:var(--text-muted);font-size:0.78rem;">' + Utils.escapeHtml(Utils.formatDate(r.date)) + '</td>' +
           '<td style="color:var(--text-muted);font-size:0.75rem;">' + Utils.escapeHtml(r.note || '-') + '</td>' +
-          '<td><button class="btn" style="padding:6px 10px;color:var(--color-danger);border-color:var(--color-danger);" onclick="Tables.deleteIncomeRow(\'' + r.id + '\')" title="Hapus"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button></td>' +
-        '</tr>'
-      ).join('');
+          '<td><button class="btn-action" onclick="Tables.deleteIncomeRow(\'' + r.id + '\')" title="Hapus"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button></td>' +
+        '</tr>';
+      }).join('');
     }
 
     const info = document.getElementById('income-pagination-info');

@@ -122,18 +122,17 @@
         </div>
       </header>
 
-      <main class="page-content" id="page-content" role="main">
-
-        <!-- 1. VIEW DASHBOARD -->
+      <main class="page-content" id="page-content" role="main">        <!-- 1. VIEW DASHBOARD -->
         <section class="app-view" id="view-dashboard">
           <div class="page-header">
             <h2 class="page-title">
               <svg class="icon-svg-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
               Dashboard Performa
             </h2>
-            <p class="page-subtitle">Ringkasan statistik & analitik real-time bisnis laundry Anda</p>
+            <p class="page-subtitle">Ringkasan statistik &amp; analitik real-time bisnis laundry Anda</p>
           </div>
 
+          <!-- Empty State -->
           <div id="dashboard-empty-state" class="state-container card" style="display:none; margin-bottom:24px;">
             <svg class="state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
@@ -148,14 +147,15 @@
           </div>
 
           <div id="dashboard-main-content">
-            <div class="filter-bar" id="dashboard-filter-bar">
-              <span class="filter-label">Filter Waktu:</span>
-              <button class="filter-btn active ripple-btn" id="filter-all" onclick="Dashboard.setFilter('all')">Semua</button>
-              <button class="filter-btn ripple-btn" id="filter-today" onclick="Dashboard.setFilter('day')">Hari Ini</button>
-              <button class="filter-btn ripple-btn" id="filter-week" onclick="Dashboard.setFilter('week')">Minggu Ini</button>
-              <button class="filter-btn ripple-btn" id="filter-month" onclick="Dashboard.setFilter('month')">Bulan Ini</button>
-              <button class="filter-btn ripple-btn" id="filter-year" onclick="Dashboard.setFilter('year')">Tahun Ini</button>
 
+            <!-- Filter Bar -->
+            <div class="filter-bar-new" id="dashboard-filter-bar">
+              <span class="filter-label">Filter:</span>
+              <button class="filter-btn active ripple-btn" id="filter-all"   onclick="Dashboard.setFilter('all')">Semua</button>
+              <button class="filter-btn ripple-btn" id="filter-today"  onclick="Dashboard.setFilter('day')">Hari Ini</button>
+              <button class="filter-btn ripple-btn" id="filter-week"   onclick="Dashboard.setFilter('week')">Minggu Ini</button>
+              <button class="filter-btn ripple-btn" id="filter-month"  onclick="Dashboard.setFilter('month')">Bulan Ini</button>
+              <button class="filter-btn ripple-btn" id="filter-year"   onclick="Dashboard.setFilter('year')">Tahun Ini</button>
               <select class="filter-select" id="filter-month-sel" onchange="Dashboard.setMonthFilter(this.value)">
                 <option value="">Bulan</option>
                 <option value="1">Januari</option><option value="2">Februari</option><option value="3">Maret</option>
@@ -168,98 +168,127 @@
               </select>
             </div>
 
-            <div class="kpi-grid" id="kpi-grid">
-              <div class="kpi-card"><div class="skeleton" style="height:100%;"></div></div>
-              <div class="kpi-card"><div class="skeleton" style="height:100%;"></div></div>
-              <div class="kpi-card"><div class="skeleton" style="height:100%;"></div></div>
-              <div class="kpi-card"><div class="skeleton" style="height:100%;"></div></div>
+            <!-- KPI Grid -->
+            <div class="kpi-grid-new" id="kpi-grid">
+              <div class="kpi-card-new kpi-primary"><div class="skeleton" style="height:100%;border-radius:var(--radius-lg);min-height:158px;"></div></div>
+              <div class="kpi-card-new kpi-danger"> <div class="skeleton" style="height:100%;border-radius:var(--radius-lg);min-height:158px;"></div></div>
+              <div class="kpi-card-new kpi-success"><div class="skeleton" style="height:100%;border-radius:var(--radius-lg);min-height:158px;"></div></div>
+              <div class="kpi-card-new kpi-info">   <div class="skeleton" style="height:100%;border-radius:var(--radius-lg);min-height:158px;"></div></div>
             </div>
 
-            <div class="quick-summary-grid" id="quick-summary-grid">
-              <div class="summary-card"><div class="skeleton" style="height:100%;"></div></div>
-              <div class="summary-card"><div class="skeleton" style="height:100%;"></div></div>
-              <div class="summary-card"><div class="skeleton" style="height:100%;"></div></div>
-            </div>
-
-            <div class="charts-grid" id="charts-grid">
-              <div class="chart-card full-width">
-                <div class="chart-title" data-icon="line-up">Pendapatan Bulanan</div>
-                <div class="chart-container tall">
-                  <div class="skeleton" style="width:100%;height:100%;" id="skeleton-chart1"></div>
-                  <canvas id="chart-monthly-revenue" style="display:none;"></canvas>
-                </div>
-              </div>
-              <div class="chart-card half-width">
-                <div class="chart-title" data-icon="bar">Pengeluaran Bulanan</div>
-                <div class="chart-container">
-                  <div class="skeleton" style="width:100%;height:100%;" id="skeleton-chart2"></div>
-                  <canvas id="chart-monthly-expense" style="display:none;"></canvas>
-                </div>
-              </div>
-              <div class="chart-card half-width">
+            <!-- Main Chart Row: Area Chart + Donut -->
+            <div class="dash-grid-main">
+              <div class="chart-card-new">
                 <div class="chart-title" data-icon="scale">Pendapatan vs Pengeluaran</div>
-                <div class="chart-container">
-                  <div class="skeleton" style="width:100%;height:100%;" id="skeleton-chart3"></div>
+                <div class="chart-container-new h280">
+                  <div class="skeleton" style="width:100%;height:100%;border-radius:var(--radius-md);" id="skeleton-rev-vs-exp"></div>
                   <canvas id="chart-rev-vs-exp" style="display:none;"></canvas>
                 </div>
               </div>
-              <div class="chart-card half-width">
+              <div class="chart-card-new">
                 <div class="chart-title" data-icon="pie">Kategori Pengeluaran</div>
-                <div class="chart-container">
-                  <div class="skeleton" style="width:100%;height:100%;" id="skeleton-chart4"></div>
+                <div class="chart-container-new h280 donut-wrapper">
+                  <div class="skeleton" style="width:100%;height:100%;border-radius:50%;max-width:280px;margin:0 auto;" id="skeleton-expense-cat"></div>
                   <canvas id="chart-expense-category" style="display:none;"></canvas>
+                  <div class="donut-center-label" id="donut-center" style="display:none;">
+                    <div class="dcl-val" id="donut-center-val">-</div>
+                    <div class="dcl-sub">Kategori</div>
+                  </div>
                 </div>
               </div>
-              <div class="chart-card half-width">
-                <div class="chart-title" data-icon="activity">Tren Profit</div>
-                <div class="chart-container">
-                  <div class="skeleton" style="width:100%;height:100%;" id="skeleton-chart5"></div>
+            </div>
+
+            <!-- Lower Row: Bar Chart per Minggu + Top Layanan -->
+            <div class="dash-grid-lower">
+              <div class="chart-card-new">
+                <div class="chart-title" data-icon="bar">Pendapatan per Minggu</div>
+                <div class="chart-container-new h260">
+                  <div class="skeleton" style="width:100%;height:100%;border-radius:var(--radius-md);" id="skeleton-rev-week"></div>
+                  <canvas id="chart-rev-per-week" style="display:none;"></canvas>
+                </div>
+              </div>
+              <div class="panel-card">
+                <div class="panel-title">
+                  <svg class="icon-svg-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 .55.45 1 1 1h10a1 1 0 0 0 1-1V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23Z"/></svg>
+                  Top Jenis Layanan
+                </div>
+                <div id="panel-top-service-list">
+                  <div class="skeleton" style="height:38px;margin-bottom:10px;border-radius:var(--radius-md);"></div>
+                  <div class="skeleton" style="height:38px;margin-bottom:10px;border-radius:var(--radius-md);"></div>
+                  <div class="skeleton" style="height:38px;margin-bottom:10px;border-radius:var(--radius-md);"></div>
+                  <div class="skeleton" style="height:38px;margin-bottom:10px;border-radius:var(--radius-md);"></div>
+                  <div class="skeleton" style="height:38px;border-radius:var(--radius-md);"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Traffic Row: Quick Summary + Tren Profit -->
+            <div class="dash-grid-traffic">
+              <div class="traffic-panel" id="quick-summary-grid">
+                <div class="skeleton" style="height:220px;border-radius:var(--radius-md);"></div>
+              </div>
+              <div class="chart-card-new">
+                <div class="chart-title" data-icon="activity">Tren Profit Harian</div>
+                <div class="chart-container-new h220">
+                  <div class="skeleton" style="width:100%;height:100%;border-radius:var(--radius-md);" id="skeleton-profit-trend"></div>
                   <canvas id="chart-profit-trend" style="display:none;"></canvas>
                 </div>
               </div>
             </div>
 
-            <div class="table-card" id="income-table-card">
-              <div class="table-toolbar">
-                <h3 class="table-toolbar-title"><span style="color:var(--color-success);">●</span> Data Pemasukan Terbaru (100 Terakhir)</h3>
-                <input type="text" class="table-search-input filter-select" id="income-search" placeholder="Cari invoice/pelanggan..." oninput="Tables.searchIncome(this.value)">
+            <!-- Section Label -->
+            <div class="dash-section-label">Data Transaksi</div>
+
+            <!-- Tabel Pemasukan -->
+            <div class="table-card-new" id="income-table-card">
+              <div class="table-toolbar-new">
+                <div class="table-toolbar-title-new">
+                  <span style="width:8px;height:8px;border-radius:50%;background:var(--color-success);flex-shrink:0;display:inline-block;"></span>
+                  Pemasukan Terbaru <span style="font-size:0.72rem;font-weight:500;color:var(--text-muted);">(100 Terakhir)</span>
+                </div>
+                <input type="text" class="table-search-new" id="income-search" placeholder="Cari invoice / pelanggan..." oninput="Tables.searchIncome(this.value)">
               </div>
               <div class="table-overflow">
-                <table class="data-table">
+                <table class="data-table-new">
                   <thead>
-                    <tr><th>Tanggal</th><th>Invoice</th><th>Pelanggan</th><th>Layanan</th><th>Kg</th><th>Harga/Kg</th><th>Total</th><th>Metode</th><th>Status</th><th>Catatan</th><th>Aksi</th></tr>
+                    <tr><th>Pelanggan</th><th>Invoice</th><th>Layanan</th><th>Kg</th><th>Total</th><th>Metode</th><th>Status</th><th>Tanggal</th><th>Catatan</th><th>Aksi</th></tr>
                   </thead>
                   <tbody id="income-table-body">
-                    <tr><td colspan="11" style="text-align:center;padding:24px;color:var(--text-muted);">Memuat data...</td></tr>
+                    <tr><td colspan="10" style="text-align:center;padding:28px;color:var(--text-muted);">Memuat data...</td></tr>
                   </tbody>
                 </table>
               </div>
-              <div class="table-pagination">
+              <div class="table-pagination-new">
                 <span id="income-pagination-info">Menampilkan data...</span>
                 <div class="pagination-btns" id="income-pagination-btns"></div>
               </div>
             </div>
 
-            <div class="table-card" id="expense-table-card">
-              <div class="table-toolbar">
-                <h3 class="table-toolbar-title"><span style="color:var(--color-danger);">●</span> Data Pengeluaran Terbaru (100 Terakhir)</h3>
-                <input type="text" class="table-search-input filter-select" id="expense-search" placeholder="Cari barang/supplier..." oninput="Tables.searchExpense(this.value)">
+            <!-- Tabel Pengeluaran -->
+            <div class="table-card-new" id="expense-table-card">
+              <div class="table-toolbar-new">
+                <div class="table-toolbar-title-new">
+                  <span style="width:8px;height:8px;border-radius:50%;background:var(--color-danger);flex-shrink:0;display:inline-block;"></span>
+                  Pengeluaran Terbaru <span style="font-size:0.72rem;font-weight:500;color:var(--text-muted);">(100 Terakhir)</span>
+                </div>
+                <input type="text" class="table-search-new" id="expense-search" placeholder="Cari barang / supplier..." oninput="Tables.searchExpense(this.value)">
               </div>
               <div class="table-overflow">
-                <table class="data-table">
+                <table class="data-table-new">
                   <thead>
                     <tr><th>Tanggal</th><th>Kategori</th><th>Barang</th><th>Qty</th><th>Harga Satuan</th><th>Total</th><th>Supplier</th><th>Catatan</th><th>Aksi</th></tr>
                   </thead>
                   <tbody id="expense-table-body">
-                    <tr><td colspan="9" style="text-align:center;padding:24px;color:var(--text-muted);">Memuat data...</td></tr>
+                    <tr><td colspan="9" style="text-align:center;padding:28px;color:var(--text-muted);">Memuat data...</td></tr>
                   </tbody>
                 </table>
               </div>
-              <div class="table-pagination">
+              <div class="table-pagination-new">
                 <span id="expense-pagination-info">Menampilkan data...</span>
                 <div class="pagination-btns" id="expense-pagination-btns"></div>
               </div>
             </div>
+
           </div>
         </section>
 
