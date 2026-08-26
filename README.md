@@ -284,8 +284,3 @@ Setelah import, pastikan:
 Proyek ini dirilis di bawah lisensi **MIT**. Silakan gunakan, modifikasi, dan distribusikan secara bebas dengan tetap mencantumkan atribusi.
 
 ---
-
-<p align="center">
-  Dibuat dengan ❤️ menggunakan Google Apps Script &amp; Google Sheets<br>
-  <b>LaundryInsight</b> — Gratis, Mudah, dan Data Milik Anda Sendiri.
-</p>
