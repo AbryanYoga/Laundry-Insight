@@ -1,4 +1,4 @@
-﻿# 🧺 LaundryInsight – Smart Analytics Dashboard
+# 🧺 LaundryInsight – Smart Analytics Dashboard
 
 <p align="center">
   <img src="https://img.shields.io/badge/Version-2.2.0-blue.svg?style=for-the-badge&logo=appveyor" alt="Version">
@@ -15,7 +15,7 @@
   <a href="#-demo-langsung"><b>Coba Demo</b></a> •
   <a href="#-mockup--preview-aplikasi"><b>Mockup Video</b></a> •
   <a href="#-fitur-unggulan"><b>Fitur Utama</b></a> •
-  <a href="#-stack-teknologi"><b>Teknologi</b></a> •
+  <a href="#️-stack-teknologi"><b>Teknologi</b></a> •
   <a href="#-panduan-instalasi--deployment"><b>Panduan Instalasi</b></a> •
   <a href="#-panduan-testing-import"><b>Cara Testing</b></a> •
   <a href="#-troubleshooting"><b>Troubleshooting</b></a>
@@ -53,7 +53,7 @@ Lihat demo visual dan penggunaan aplikasi secara langsung melalui video YouTube 
 
 [![Mockup LaundryInsight](https://img.youtube.com/vi/gdEJ-8NcSjQ/maxresdefault.jpg)](https://youtu.be/gdEJ-8NcSjQ)
 
-> 🎬 **[Klik di sini untuk menonton Video Mockup LaundryInsight di YouTube](https://youtu.be/gdEJ-8NcSjQ)** [00:00:00]
+> 🎬 **[Klik di sini untuk menonton Video Mockup LaundryInsight di YouTube](https://youtu.be/gdEJ-8NcSjQ)**
 
 ---
 
@@ -132,3 +132,160 @@ LaundryInsight Web App
 ├── ✍️ Input Data     --> Form Pemasukan (Income) & Pengeluaran (Expense)
 ├── ⚙️ Settings       --> Auto-Provisioning, Import Spreadsheet, Reset Cache, & Tema
 └── 📥 Export CSV     --> Modal Export Data kustom rentang waktu
+```
+
+---
+
+## 📦 Panduan Instalasi & Deployment
+
+Ikuti langkah-langkah berikut untuk men-deploy LaundryInsight ke akun Google Anda sendiri:
+
+### Prasyarat
+
+- Akun Google aktif (Gmail)
+- Akses ke [Google Apps Script](https://script.google.com)
+- Sudah menginstall [clasp](https://github.com/google/clasp) *(opsional, untuk deploy via CLI)*
+
+### Langkah 1 — Buat Project Apps Script Baru
+
+1. Buka [script.google.com](https://script.google.com) dan login dengan akun Google Anda.
+2. Klik **+ New project** di pojok kiri atas.
+3. Beri nama project, misalnya: `LaundryInsight`.
+
+### Langkah 2 — Salin File Source Code
+
+Copy-paste isi dari masing-masing file berikut ke editor Apps Script:
+
+| File di Repo | File di Apps Script |
+|---|---|
+| `Code.gs` | `Code.gs` (file utama / default) |
+| `Index.html` | Buat file baru HTML → `Index.html` |
+| `Style.html` | Buat file baru HTML → `Style.html` |
+| `Script.html` | Buat file baru HTML → `Script.html` |
+| `appsscript.json` | Aktifkan "Show appsscript.json" di Project Settings, lalu paste |
+
+> **Cara membuat file HTML baru:** Klik ikon `+` di samping "Files" → pilih **HTML**.
+
+### Langkah 3 — Deploy sebagai Web App
+
+1. Klik menu **Deploy** → **New deployment**.
+2. Klik ikon ⚙️ di samping "Select type" → pilih **Web app**.
+3. Isi konfigurasi:
+   - **Description:** `LaundryInsight v2.2.0`
+   - **Execute as:** `Me (your-email@gmail.com)`
+   - **Who has access:** `Anyone` *(untuk akses publik)* atau `Anyone with Google account`
+4. Klik **Deploy** dan **Authorize access** jika diminta.
+5. Salin **Web app URL** yang diberikan — itulah alamat aplikasi Anda!
+
+### Langkah 4 — Setup Database Otomatis
+
+Saat pertama kali membuka Web App, klik tombol **⚙️ Settings** lalu pilih **"Buat Database Baru (Auto-Provision)"**. Aplikasi akan otomatis membuat Google Spreadsheet baru sebagai database Anda.
+
+---
+
+## 🧪 Panduan Testing Import
+
+Untuk menguji aplikasi dengan data contoh sebelum digunakan sungguhan:
+
+### Import Data Contoh via CSV
+
+1. Buka halaman **⚙️ Settings** di Web App.
+2. Scroll ke bagian **"Koneksi Database"** → klik **"Import dari CSV"**.
+3. Siapkan file CSV dengan format kolom berikut:
+
+**Format CSV Pemasukan (Income):**
+
+```csv
+Tanggal,Nama Pelanggan,Jenis Layanan,Berat (kg),Harga/kg,Total,Status,Catatan,No. Invoice
+2024-01-15,Budi Santoso,Cuci Kiloan,3,8000,24000,Lunas,,INV-001
+2024-01-15,Ani Wijaya,Express,2,15000,30000,Lunas,,INV-002
+```
+
+**Format CSV Pengeluaran (Expense):**
+
+```csv
+Tanggal,Kategori,Deskripsi,Jumlah,Supplier/Toko,Catatan
+2024-01-15,Deterjen,Rinso 1kg,45000,Toko Makmur,
+2024-01-15,Utilitas,Listrik Januari,250000,PLN,
+```
+
+4. Upload file CSV dan klik **"Proses Import"**.
+5. Cek hasilnya di halaman **Dashboard** — data seharusnya langsung muncul.
+
+### Verifikasi Data
+
+Setelah import, pastikan:
+- ✅ Kartu KPI menampilkan total yang sesuai
+- ✅ Grafik tren terisi dengan data
+- ✅ Halaman **Analytics** menampilkan Top Performers
+
+---
+
+## ❓ Troubleshooting
+
+### 🔴 Aplikasi menampilkan error "Authorization Required"
+
+**Penyebab:** Izin (permission) Apps Script belum diberikan.
+
+**Solusi:**
+1. Buka kembali Web App URL di browser.
+2. Klik **"Review Permissions"** → login dengan akun Google yang sama saat deploy.
+3. Klik **"Allow"** untuk memberikan izin akses.
+
+---
+
+### 🔴 Data tidak muncul / Dashboard kosong setelah pertama kali buka
+
+**Penyebab:** Database spreadsheet belum dibuat.
+
+**Solusi:**
+1. Buka halaman **⚙️ Settings**.
+2. Klik **"Buat Database Baru (Auto-Provision)"**.
+3. Tunggu proses selesai, lalu refresh halaman.
+
+---
+
+### 🔴 File CSV hasil export rusak / karakter aneh di Excel
+
+**Penyebab:** Excel tidak mendeteksi encoding UTF-8 secara otomatis.
+
+**Solusi:**
+1. Buka Excel → **Data** → **From Text/CSV**.
+2. Pilih file CSV yang didownload.
+3. Pada dialog import, set **File Origin** ke `65001: Unicode (UTF-8)`.
+4. Klik **Load**.
+
+---
+
+### 🔴 Grafik tidak muncul
+
+**Penyebab:** Koneksi CDN Chart.js terblokir atau data kosong.
+
+**Solusi:**
+- Pastikan koneksi internet stabil saat membuka aplikasi.
+- Pastikan sudah ada minimal 1 data transaksi di database.
+- Coba **Reset Cache** di halaman Settings, lalu refresh.
+
+---
+
+### 🔴 Tombol "Deploy" tidak ada / tidak bisa deploy ulang
+
+**Penyebab:** Project Apps Script belum pernah di-deploy sama sekali.
+
+**Solusi:**
+1. Pastikan semua file (`Code.gs`, `Index.html`, `Style.html`, `Script.html`) sudah ada.
+2. Klik **Deploy** → **New deployment** (bukan *Manage deployments*).
+3. Ikuti kembali [Langkah 3](#langkah-3--deploy-sebagai-web-app) di atas.
+
+---
+
+## 📄 Lisensi
+
+Proyek ini dirilis di bawah lisensi **MIT**. Silakan gunakan, modifikasi, dan distribusikan secara bebas dengan tetap mencantumkan atribusi.
+
+---
+
+<p align="center">
+  Dibuat dengan ❤️ menggunakan Google Apps Script &amp; Google Sheets<br>
+  <b>LaundryInsight</b> — Gratis, Mudah, dan Data Milik Anda Sendiri.
+</p>
